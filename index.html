@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Participant | Sports Eligibility</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">SP</span>
+                <span>
+                    <strong>Sports Eligibility</strong>
+                    <small>Participant Evaluation System</small>
+                </span>
+            </a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a class="active" href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('index') }}">Add Participant</a>
+                <a href="{{ url_for('participants') }}">View Participants</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        <section class="intro">
+            <div>
+                <p class="eyebrow">Participant management</p>
+                <h1>Evaluate sports participation eligibility</h1>
+                <p class="intro-copy">
+                    Add participant details and get an instant result based on the selected competition level.
+                </p>
+            </div>
+            <div class="intro-badge">
+                <span class="badge-icon">✓</span>
+                <span><strong>Simple &amp; automatic</strong><small>Age-based evaluation</small></span>
+            </div>
+        </section>
+
+        <section class="content-grid">
+            <div class="card form-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="eyebrow">New record</p>
+                        <h2>Add Participant</h2>
+                    </div>
+                    <span class="step-label">All fields required</span>
+                </div>
+
+                {% if errors %}
+                <div class="alert alert-error" role="alert">
+                    <strong>Please correct the following:</strong>
+                    <ul>
+                        {% for error in errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post" class="participant-form">
+                    <div class="field full-width">
+                        <label for="name">Participant Name</label>
+                        <input id="name" name="name" type="text" value="{{ form_data.name }}" placeholder="Enter full name" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="age">Age</label>
+                        <input id="age" name="age" type="number" min="1" step="1" value="{{ form_data.age }}" placeholder="e.g. 16" required>
+                    </div>
+                    <div class="field">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select gender</option>
+                            {% for gender in genders %}
+                            <option value="{{ gender }}" {% if form_data.gender == gender %}selected{% endif %}>{{ gender }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="height">Height <span>(cm)</span></label>
+                        <input id="height" name="height" type="number" min="0.1" step="0.1" value="{{ form_data.height }}" placeholder="e.g. 165" required>
+                    </div>
+                    <div class="field">
+                        <label for="weight">Weight <span>(kg)</span></label>
+                        <input id="weight" name="weight" type="number" min="0.1" step="0.1" value="{{ form_data.weight }}" placeholder="e.g. 58" required>
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="sport">Sport</label>
+                        <select id="sport" name="sport" required>
+                            <option value="">Select sport</option>
+                            {% for sport in sports %}
+                            <option value="{{ sport }}" {% if form_data.sport == sport %}selected{% endif %}>{{ sport }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="level">Competition Level</label>
+                        <select id="level" name="level" required>
+                            <option value="">Select competition level</option>
+                            {% for level in levels %}
+                            <option value="{{ level }}" {% if form_data.level == level %}selected{% endif %}>{{ level }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-footer full-width">
+                        <p class="helper-text">Height and weight are saved for reference and do not affect the result.</p>
+                        <button class="button button-primary" type="submit">Evaluate &amp; Save Participant <span>→</span></button>
+                    </div>
+                </form>
+            </div>
+
+            <aside class="card guide-card">
+                <div class="guide-icon">i</div>
+                <h2>How eligibility works</h2>
+                <p>The result is calculated automatically using the participant's age and chosen competition level.</p>
+                <div class="rule-list">
+                    <div class="rule">
+                        <span class="rule-dot primary"></span>
+                        <div><strong>Primary Level</strong><span>Age 5–12 years</span></div>
+                    </div>
+                    <div class="rule">
+                        <span class="rule-dot school"></span>
+                        <div><strong>High School Level</strong><span>Age 13–19 years</span></div>
+                    </div>
+                    <div class="rule">
+                        <span class="rule-dot competitive"></span>
+                        <div><strong>Major / Competitive</strong><span>Age 16 years and above</span></div>
+                    </div>
+                </div>
+                <a class="text-link" href="{{ url_for('participants') }}">View saved participants <span>→</span></a>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container"><span>Sports Participant Eligibility Evaluation System</span><span>Built for simple, clear evaluation</span></div>
+    </footer>
+</body>
+</html>

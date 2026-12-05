@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Participant | Sports Eligibility</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css')}}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">SP</span>
+                <span><strong>Sports Eligibility</strong><small>Participant Evaluation System</small></span>
+            </a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('index') }}">Add Participant</a>
+                <a class="active" href="{{ url_for('participants') }}">View Participants</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        <div class="breadcrumb"><a href="{{ url_for('participants') }}">Participants</a><span>/</span><span>Edit record #{{ participant.id }}</span></div>
+        <section class="page-title-row compact-title">
+            <div>
+                <p class="eyebrow">Update record #{{ participant.id }}</p>
+                <h1>Edit participant</h1>
+                <p class="intro-copy">Update the details below. Eligibility will be recalculated automatically when saved.</p>
+            </div>
+        </section>
+
+        <section class="card form-card edit-card">
+            {% if errors %}
+            <div class="alert alert-error" role="alert">
+                <strong>Please correct the following:</strong>
+                <ul>
+                    {% for error in errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="post" class="participant-form">
+                <div class="field full-width">
+                    <label for="name">Participant Name</label>
+                    <input id="name" name="name" type="text" value="{{ participant.name }}" required>
+                </div>
+                <div class="field">
+                    <label for="age">Age</label>
+                    <input id="age" name="age" type="number" min="1" step="1" value="{{ participant.age }}" required>
+                </div>
+                <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select gender</option>
+                        {% for gender in genders %}
+                        <option value="{{ gender }}" {% if participant.gender == gender %}selected{% endif %}>{{ gender }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="height">Height <span>(cm)</span></label>
+                    <input id="height" name="height" type="number" min="0.1" step="0.1" value="{{ participant.height }}" required>
+                </div>
+                <div class="field">
+                    <label for="weight">Weight <span>(kg)</span></label>
+                    <input id="weight" name="weight" type="number" min="0.1" step="0.1" value="{{ participant.weight }}" required>
+                </div>
+                <div class="field full-width">
+                    <label for="sport">Sport</label>
+                    <select id="sport" name="sport" required>
+                        <option value="">Select sport</option>
+                        {% for sport in sports %}
+                        <option value="{{ sport }}" {% if participant.sport == sport %}selected{% endif %}>{{ sport }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field full-width">
+                    <label for="level">Competition Level</label>
+                    <select id="level" name="level" required>
+                        <option value="">Select competition level</option>
+                        {% for level in levels %}
+                        <option value="{{ level }}" {% if participant.level == level %}selected{% endif %}>{{ level }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-footer full-width">
+                    <p class="helper-text">The original record will be updated, not duplicated.</p>
+                    <div class="button-row">
+                        <a class="button button-secondary" href="{{ url_for('participants') }}">Cancel</a>
+                        <button class="button button-primary" type="submit">Save Changes <span>→</span></button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container"><span>Sports Participant Eligibility Evaluation System</span><span>Built for simple, clear evaluation</span></div>
+    </footer>
+</body>
+</html>

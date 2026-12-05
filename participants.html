@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Participants | Sports Eligibility</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css')}}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">SP</span>
+                <span><strong>Sports Eligibility</strong><small>Participant Evaluation System</small></span>
+            </a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('index') }}">Add Participant</a>
+                <a class="active" href="{{ url_for('participants') }}">View Participants</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        <section class="page-title-row">
+            <div>
+                <p class="eyebrow">Records</p>
+                <h1>Saved participants</h1>
+                <p class="intro-copy">View and manage all participant evaluation records stored in the system.</p>
+            </div>
+            <a class="button button-primary" href="{{ url_for('index') }}">+ Add Participant</a>
+        </section>
+
+        {% if added %}
+        <div class="alert alert-success" role="status">Participant added successfully.</div>
+        {% elif updated %}
+        <div class="alert alert-success" role="status">Participant updated successfully.</div>
+        {% elif deleted %}
+        <div class="alert alert-success" role="status">Participant deleted successfully.</div>
+        {% endif %}
+
+        <section class="card table-card">
+            <div class="table-summary">
+                <div><strong>{{ participants|length }}</strong> saved record{% if participants|length != 1 %}s{% endif %}</div>
+                <div class="legend"><span class="result-dot eligible"></span>Eligible <span class="result-dot not-eligible"></span>Not Eligible</div>
+            </div>
+            {% if participants %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Participant</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Height</th>
+                            <th>Weight</th>
+                            <th>Sport</th>
+                            <th>Competition Level</th>
+                            <th>Result</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for participant in participants %}
+                        <tr>
+                            <td class="muted-cell">#{{ participant.id }}</td>
+                            <td class="name-cell">{{ participant.name }}</td>
+                            <td>{{ participant.age }}</td>
+                            <td>{{ participant.gender }}</td>
+                            <td>{{ "%.1f"|format(participant.height) }} cm</td>
+                            <td>{{ "%.1f"|format(participant.weight) }} kg</td>
+                            <td>{{ participant.sport }}</td>
+                            <td>{{ participant.level }}</td>
+                            <td><span class="result {{ 'eligible' if participant.result == 'Eligible' else 'not-eligible' }}">{{ participant.result }}</span></td>
+                            <td class="actions-cell">
+                                <a class="action-link" href="{{ url_for('edit_participant', id=participant.id) }}">Edit</a>
+                                <form method="post" action="{{ url_for('delete_participant', id=participant.id) }}" class="delete-form">
+                                    <details class="delete-confirm">
+                                        <summary>Delete</summary>
+                                        <div class="confirm-popover">
+                                            <span>Delete this record?</span>
+                                            <button type="submit">Yes, delete</button>
+                                        </div>
+                                    </details>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">+</div>
+                <h2>No participants saved yet</h2>
+                <p>Add your first participant to see the evaluation record here.</p>
+                <a class="button button-primary" href="{{ url_for('index') }}">Add First Participant</a>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container"><span>Sports Participant Eligibility Evaluation System</span><span>Built for simple, clear evaluation</span></div>
+    </footer>
+</body>
+</html>
