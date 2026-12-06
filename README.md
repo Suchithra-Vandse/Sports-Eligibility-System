@@ -139,9 +139,9 @@ c:\mini project\
 ---
 
 ## **Project Objective**
-Developed as a BCA mini-project to gain practical experience in Python,Flask,SQLite and web development.
+Developed as a BCA mini-project to gain practical experience in Python, Flask, SQLite and web development.
 
 ---
-<div align="center">
-⭐ **Thank You for Visiting My Project!**
-</div>
+
+                                       ⭐ ## **Thank You for Visiting My Project!**
+
