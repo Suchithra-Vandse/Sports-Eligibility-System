@@ -466,3 +466,19 @@ body {
         padding: 20px;
     }
 }
+.sidebar-footer button {
+    width: 100%;
+    padding: 10px 15px;
+    background-color: #006B54;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.sidebar-footer button:hover {
+    background-color: #004C3B;
+}

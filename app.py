@@ -1,10 +1,55 @@
 import os
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, flash
+from datetime import timedelta
+
+from flask import Flask, render_template, request, redirect, url_for, flash, make_response
+
+from flask_jwt_extended import (
+    JWTManager,
+    create_access_token,
+    jwt_required,
+    set_access_cookies,
+    unset_jwt_cookies
+)
+
+from werkzeug.security import generate_password_hash, check_password_hash
+
 
 app = Flask(__name__)
-app.secret_key = "sports_eligibility_secret_key"
+app.secret_key = os.environ.get(
+    "FLASK_SECRET_KEY",
+    "local-development-secret"
+)
+app.config["JWT_SECRET_KEY"] = os.environ.get(
+    "JWT_SECRET_KEY",
+    "change-this-to-a-long-random-secret"
+)
 
+app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
+app.config["JWT_COOKIE_SECURE"] = (
+    os.environ.get("JWT_COOKIE_SECURE", "False").lower() == "true"
+)
+app.config["JWT_COOKIE_CSRF_PROTECT"] = True
+app.config["JWT_CSRF_CHECK_FORM"] = True
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=2)
+
+jwt = JWTManager(app)
+
+@jwt.unauthorized_loader
+def unauthorized_callback(error):
+    return redirect(url_for("login"))
+
+
+@jwt.invalid_token_loader
+def invalid_token_callback(error):
+    return redirect(url_for("login"))
+
+
+@jwt.expired_token_loader
+def expired_token_callback(jwt_header, jwt_payload):
+    response = make_response(redirect(url_for("login")))
+    unset_jwt_cookies(response)
+    return response
 # Database file path
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sports_system.db")
 
@@ -83,10 +128,10 @@ def check_eligibility(age, level, sport):
 
 
 def init_db():
-    """Initializes the SQLite database and creates the participants table."""
+    """Initializes the SQLite database and creates the required tables."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS participants (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -100,10 +145,32 @@ def init_db():
     """)
     conn.commit()
 
-    # Pre-seed sample data if the table is currently empty
+    # Create admin table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS admins (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
+
+    # Create default admin account if one does not exist
+    cursor.execute("SELECT COUNT(*) AS count FROM admins")
+
+    if cursor.fetchone()["count"] == 0:
+        password_hash = generate_password_hash("Mini@123")
+
+        cursor.execute("""
+            INSERT INTO admins (username, password)
+            VALUES (?, ?)
+        """, ("admin", password_hash))
+
+    conn.commit()
+
+    # Pre-seed sample data if the participants table is empty
     cursor.execute("SELECT COUNT(*) AS count FROM participants")
     count = cursor.fetchone()["count"]
-    
+
     if count == 0:
         sample_participants = [
             ("Rahul Sharma", 11, "Male", "Football", "Primary Level"),
@@ -113,20 +180,23 @@ def init_db():
             ("Vikram Singh", 24, "Male", "Kabaddi", "Major-Competitive Level"),
             ("Rohan Das", 10, "Male", "Boxing", "Primary Level")
         ]
-        
+
         for name, age, gender, sport, level in sample_participants:
             status = check_eligibility(age, level, sport)
+
             cursor.execute("""
-                INSERT INTO participants (name, age, gender, sport, level, eligibility)
+                INSERT INTO participants
+                (name, age, gender, sport, level, eligibility)
                 VALUES (?, ?, ?, ?, ?, ?)
             """, (name, age, gender, sport, level, status))
-            
+
         conn.commit()
 
     conn.close()
 
 
 @app.route("/")
+@jwt_required()
 def dashboard():
     """Dashboard displaying summary count cards."""
     conn = get_db_connection()
@@ -152,6 +222,7 @@ def dashboard():
 
 
 @app.route("/participants")
+@jwt_required()
 def view_participants():
     """View all registered participants in the required table format."""
     conn = get_db_connection()
@@ -164,6 +235,7 @@ def view_participants():
 
 
 @app.route("/add", methods=["GET", "POST"])
+@jwt_required()
 def add_participant():
     """Add a new participant with automatic eligibility check."""
     if request.method == "POST":
@@ -227,6 +299,7 @@ def add_participant():
 
 
 @app.route("/edit/<int:id>", methods=["GET", "POST"])
+@jwt_required()
 def edit_participant(id):
     """Edit existing participant details and recalculate eligibility."""
     conn = get_db_connection()
@@ -304,7 +377,8 @@ def edit_participant(id):
     )
 
 
-@app.route("/delete/<int:id>", methods=["GET", "POST"])
+@app.route("/delete/<int:id>", methods=["POST"])
+@jwt_required()
 def delete_participant(id):
     """Delete a participant record from the database."""
     conn = get_db_connection()
@@ -322,6 +396,57 @@ def delete_participant(id):
 
     conn.close()
     return redirect(url_for("view_participants"))
+# ---------------- ADMIN LOGIN ----------------
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        conn = get_db_connection()
+
+        admin = conn.execute(
+            "SELECT * FROM admins WHERE username = ?",
+            (username,)
+        ).fetchone()
+
+        conn.close()
+
+        if admin and check_password_hash(admin["password"], password):
+
+            token = create_access_token(
+                identity=str(admin["id"])
+            )
+
+            response = make_response(
+                redirect(url_for("dashboard"))
+            )
+
+            set_access_cookies(response, token)
+
+            return response
+
+        flash("Invalid username or password.", "error")
+
+    return render_template("login.html")
+
+
+# ---------------- ADMIN LOGOUT ----------------
+
+@app.route("/logout", methods=["POST"])
+@jwt_required()
+def logout():
+
+    response = make_response(
+        redirect(url_for("login"))
+    )
+
+    unset_jwt_cookies(response)
+
+    return response
 
 
 # Initialize database when module runs

@@ -37,8 +37,15 @@
         </ul>
 
         <div class="sidebar-footer">
-            BCA Mini-Project
-        </div>
+
+    <form action="{{ url_for('logout') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="">
+        <button type="submit">Logout</button>
+    </form>
+
+    
+
+</div>
     </aside>
 
     <!-- Main Content Area -->
@@ -56,6 +63,25 @@
 
         {% block content %}{% endblock %}
     </main>
+<script>
+function getCookie(name) {
+    let value = "; " + document.cookie;
+    let parts = value.split("; " + name + "=");
 
+    if (parts.length === 2) {
+        return parts.pop().split(";").shift();
+    }
+
+    return "";
+}
+
+document.querySelectorAll('form[method="POST"]').forEach(function(form) {
+    let csrfInput = form.querySelector('[name="csrf_token"]');
+
+    if (csrfInput) {
+        csrfInput.value = getCookie("csrf_access_token");
+    }
+});
+</script>
 </body>
 </html>

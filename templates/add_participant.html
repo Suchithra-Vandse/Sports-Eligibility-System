@@ -9,6 +9,7 @@
 
 <div class="form-card">
     <form method="POST" action="{{ url_for('add_participant') }}">
+        <input type="hidden" name="csrf_token" value="">
         <!-- 1. Participant Name -->
         <div class="form-group">
             <label for="name">Participant Name <span class="required-star">*</span></label>

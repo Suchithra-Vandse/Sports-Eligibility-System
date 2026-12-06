@@ -1,0 +1,77 @@
+<!DOCTYPE html><html>
+<head>
+    <title>Admin Login</title><style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #F0F0E8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .login-box {
+        background: white;
+        padding: 30px;
+        width: 320px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+
+    h2 {
+        text-align: center;
+        color: #006B54;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        box-sizing: border-box;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #006B54;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    .message {
+        color: red;
+        text-align: center;
+    }
+</style>
+
+</head><body><div class="login-box"><h2>Sports Eligibility</h2>
+
+<h3>Admin Login</h3>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="message">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<form method="POST">
+
+
+    <input type="text"
+           name="username"
+           placeholder="Enter Username"
+           required>
+
+    <input type="password"
+           name="password"
+           placeholder="Enter Password"
+           required>
+
+    <button type="submit">Login</button>
+
+</form>
+
+</div></body>
+</html>
