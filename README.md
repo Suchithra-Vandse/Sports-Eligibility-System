@@ -3,6 +3,15 @@
 
 ---
 
+## 🌐 Live Demo
+**Access the live application here:**
+
+https://sports-eligibility-system.onrender.com/
+
+The application is deployed on Render. You can viist the live website to explore its functionality
+
+---
+
 ## 📌 Project Overview
 
 The **Sports Eligibility Management System** is a web-based application developed using Python and Flask to manage sports participants and automatically check their eligibility.
@@ -24,6 +33,7 @@ The **Sports Eligibility Management System** is a web-based application develope
 - **Automated Eligibility Checking:** Instant evaluation upon adding or updating participant details.
 
 ---
+
 
 ## 🎨 Design & Color Palette
 
