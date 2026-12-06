@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Sports Eligibility Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <div class="page-actions">
+        <a href="{{ url_for('add_participant') }}" class="btn-primary">+ Add Participant</a>
+    </div>
+</div>
+
+<!-- Three Simple Cards as per Requirement 5 -->
+<div class="cards-grid">
+    <div class="dashboard-card card-total">
+        <div class="card-title">Total Participants</div>
+        <div class="card-number">{{ total_participants }}</div>
+    </div>
+
+    <div class="dashboard-card card-eligible">
+        <div class="card-title">Eligible Participants</div>
+        <div class="card-number">{{ eligible_participants }}</div>
+    </div>
+
+    <div class="dashboard-card card-not-eligible">
+        <div class="card-title">Not Eligible Participants</div>
+        <div class="card-number">{{ not_eligible_participants }}</div>
+    </div>
+</div>
+
+<!-- Simple Eligibility Criteria Information Box -->
+<div class="info-card">
+    <h3>Eligibility Rules Reference</h3>
+    <ul>
+        <li><strong>Primary Level:</strong> Age must be between <strong>6 and 12 years</strong>. (Combat sports such as Boxing and Wrestling are restricted at this level for safety).</li>
+        <li><strong>High School Level:</strong> Age must be between <strong>13 and 18 years</strong>.</li>
+        <li><strong>Major-Competitive Level:</strong> Age must be between <strong>18 and 35 years</strong>.</li>
+        <li>Eligibility status is automatically calculated and assigned when saving or editing participant details.</li>
+    </ul>
+</div>
+{% endblock %}
