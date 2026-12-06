@@ -143,5 +143,5 @@ Developed as a BCA mini-project to gain practical experience in Python, Flask, S
 
 ---
 
-                                       ⭐ ## **Thank You for Visiting My Project!**
+                                       ⭐ Thank You for Visiting My Project!
 
